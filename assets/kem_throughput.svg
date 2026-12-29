@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="440" viewBox="0 0 1040 440" role="img">
+<defs><style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+.title { font-size: 18px; font-weight: 700; fill: #111827; }
+.subtitle { font-size: 12px; fill: #6b7280; }
+.panel-title { font-size: 14px; font-weight: 600; fill: #1f2937; }
+.axis-label { font-size: 11px; fill: #4b5563; }
+.cat-label { font-size: 11.5px; font-weight: 600; fill: #374151; }
+.val-label { font-size: 10px; font-weight: 600; fill: #1f2937; }
+.legend { font-size: 12px; fill: #374151; font-weight: 500; }
+</style></defs>
+<rect width="1040" height="440" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+<text x="28" y="34" class="title">KEM Pure-Kernel Throughput (ops/s)</text>
+<text x="28" y="53" class="subtitle">NVIDIA Tesla P4 (batch=40,960) vs RK3588 Mali-G610 MP4 (batch=4,096) | Higher is better</text>
+<rect x="697" y="22" width="12" height="12" rx="3" fill="#2563eb"/>
+<text x="715" y="32" class="legend">KeyGen</text>
+<rect x="802" y="22" width="12" height="12" rx="3" fill="#0d9488"/>
+<text x="820" y="32" class="legend">Encaps</text>
+<rect x="907" y="22" width="12" height="12" rx="3" fill="#f59e0b"/>
+<text x="925" y="32" class="legend">Decaps</text>
+<text x="294.0" y="81" text-anchor="middle" class="panel-title">NVIDIA Tesla P4 (2016, Pascal, 75W)</text>
+<line x1="64" y1="370.0" x2="524" y2="370.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="56" y="374.0" text-anchor="end" class="axis-label">0</text>
+<line x1="64" y1="315.0" x2="524" y2="315.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="56" y="319.0" text-anchor="end" class="axis-label">300k</text>
+<line x1="64" y1="260.0" x2="524" y2="260.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="56" y="264.0" text-anchor="end" class="axis-label">600k</text>
+<line x1="64" y1="205.0" x2="524" y2="205.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="56" y="209.0" text-anchor="end" class="axis-label">900k</text>
+<line x1="64" y1="150.0" x2="524" y2="150.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="56" y="154.0" text-anchor="end" class="axis-label">1.2M</text>
+<line x1="64" y1="95.0" x2="524" y2="95.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="56" y="99.0" text-anchor="end" class="axis-label">1.5M</text>
+<rect x="75.5" y="127.7" width="28.0" height="242.3" rx="3" fill="#2563eb"/>
+<text x="89.5" y="122.7" text-anchor="middle" class="val-label">1.32M</text>
+<rect x="107.5" y="187.5" width="28.0" height="182.5" rx="3" fill="#0d9488"/>
+<text x="121.5" y="182.5" text-anchor="middle" class="val-label">996k</text>
+<rect x="139.5" y="239.4" width="28.0" height="130.6" rx="3" fill="#f59e0b"/>
+<text x="153.5" y="234.4" text-anchor="middle" class="val-label">712k</text>
+<text x="121.5" y="392" text-anchor="middle" class="cat-label">Kyber-512</text>
+<rect x="190.5" y="244.2" width="28.0" height="125.8" rx="3" fill="#2563eb"/>
+<text x="204.5" y="239.2" text-anchor="middle" class="val-label">686k</text>
+<rect x="222.5" y="258.6" width="28.0" height="111.4" rx="3" fill="#0d9488"/>
+<text x="236.5" y="253.6" text-anchor="middle" class="val-label">607k</text>
+<rect x="254.5" y="285.5" width="28.0" height="84.5" rx="3" fill="#f59e0b"/>
+<text x="268.5" y="280.5" text-anchor="middle" class="val-label">461k</text>
+<text x="236.5" y="392" text-anchor="middle" class="cat-label">Kyber-768</text>
+<rect x="305.5" y="286.8" width="28.0" height="83.2" rx="3" fill="#2563eb"/>
+<text x="319.5" y="281.8" text-anchor="middle" class="val-label">454k</text>
+<rect x="337.5" y="292.1" width="28.0" height="77.9" rx="3" fill="#0d9488"/>
+<text x="351.5" y="287.1" text-anchor="middle" class="val-label">425k</text>
+<rect x="369.5" y="309.6" width="28.0" height="60.4" rx="3" fill="#f59e0b"/>
+<text x="383.5" y="304.6" text-anchor="middle" class="val-label">329k</text>
+<text x="351.5" y="392" text-anchor="middle" class="cat-label">Kyber-1024</text>
+<rect x="420.5" y="127.9" width="28.0" height="242.1" rx="3" fill="#2563eb"/>
+<text x="434.5" y="122.9" text-anchor="middle" class="val-label">1.32M</text>
+<rect x="452.5" y="194.2" width="28.0" height="175.8" rx="3" fill="#0d9488"/>
+<text x="466.5" y="189.2" text-anchor="middle" class="val-label">959k</text>
+<rect x="484.5" y="233.9" width="28.0" height="136.1" rx="3" fill="#f59e0b"/>
+<text x="498.5" y="228.9" text-anchor="middle" class="val-label">742k</text>
+<text x="466.5" y="392" text-anchor="middle" class="cat-label">Aigis-Enc-1</text>
+<text x="788.0" y="81" text-anchor="middle" class="panel-title">RK3588 Mali-G610 MP4 (4 Shader Cores)</text>
+<line x1="558" y1="370.0" x2="1018" y2="370.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="550" y="374.0" text-anchor="end" class="axis-label">0</text>
+<line x1="558" y1="320.0" x2="1018" y2="320.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="550" y="324.0" text-anchor="end" class="axis-label">20k</text>
+<line x1="558" y1="270.0" x2="1018" y2="270.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="550" y="274.0" text-anchor="end" class="axis-label">40k</text>
+<line x1="558" y1="220.0" x2="1018" y2="220.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="550" y="224.0" text-anchor="end" class="axis-label">60k</text>
+<line x1="558" y1="170.0" x2="1018" y2="170.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="550" y="174.0" text-anchor="end" class="axis-label">80k</text>
+<line x1="558" y1="120.0" x2="1018" y2="120.0" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="550" y="124.0" text-anchor="end" class="axis-label">100k</text>
+<rect x="569.5" y="129.2" width="28.0" height="240.8" rx="3" fill="#2563eb"/>
+<text x="583.5" y="124.2" text-anchor="middle" class="val-label">96k</text>
+<rect x="601.5" y="198.2" width="28.0" height="171.8" rx="3" fill="#0d9488"/>
+<text x="615.5" y="193.2" text-anchor="middle" class="val-label">69k</text>
+<rect x="633.5" y="201.8" width="28.0" height="168.2" rx="3" fill="#f59e0b"/>
+<text x="647.5" y="196.8" text-anchor="middle" class="val-label">67k</text>
+<text x="615.5" y="392" text-anchor="middle" class="cat-label">Kyber-512</text>
+<rect x="684.5" y="221.9" width="28.0" height="148.1" rx="3" fill="#2563eb"/>
+<text x="698.5" y="216.9" text-anchor="middle" class="val-label">59k</text>
+<rect x="716.5" y="261.3" width="28.0" height="108.7" rx="3" fill="#0d9488"/>
+<text x="730.5" y="256.3" text-anchor="middle" class="val-label">43k</text>
+<rect x="748.5" y="265.4" width="28.0" height="104.5" rx="3" fill="#f59e0b"/>
+<text x="762.5" y="260.4" text-anchor="middle" class="val-label">42k</text>
+<text x="730.5" y="392" text-anchor="middle" class="cat-label">Kyber-768</text>
+<rect x="799.5" y="281.2" width="28.0" height="88.8" rx="3" fill="#2563eb"/>
+<text x="813.5" y="276.2" text-anchor="middle" class="val-label">36k</text>
+<rect x="831.5" y="288.5" width="28.0" height="81.5" rx="3" fill="#0d9488"/>
+<text x="845.5" y="283.5" text-anchor="middle" class="val-label">33k</text>
+<rect x="863.5" y="289.8" width="28.0" height="80.2" rx="3" fill="#f59e0b"/>
+<text x="877.5" y="284.8" text-anchor="middle" class="val-label">32k</text>
+<text x="845.5" y="392" text-anchor="middle" class="cat-label">Kyber-1024</text>
+<rect x="914.5" y="180.3" width="28.0" height="189.7" rx="3" fill="#2563eb"/>
+<text x="928.5" y="175.3" text-anchor="middle" class="val-label">76k</text>
+<rect x="946.5" y="281.7" width="28.0" height="88.3" rx="3" fill="#0d9488"/>
+<text x="960.5" y="276.7" text-anchor="middle" class="val-label">35k</text>
+<rect x="978.5" y="274.7" width="28.0" height="95.3" rx="3" fill="#f59e0b"/>
+<text x="992.5" y="269.7" text-anchor="middle" class="val-label">38k</text>
+<text x="960.5" y="392" text-anchor="middle" class="cat-label">Aigis-Enc-1</text>
+</svg>

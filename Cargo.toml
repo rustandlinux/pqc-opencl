@@ -1,0 +1,19 @@
+[package]
+name = "pqc_opencl"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+opencl3 = "0.9"
+
+[dev-dependencies]
+pqc_kyber = { version = "0.7", default-features = false, features = ["std"] }
+fips204 = "0.4"
+fips205 = "0.4"
+rand_core = "0.6"
+
+[features]
+default = []
+verify-kyber512 = ["pqc_kyber/kyber512"]
+verify-kyber768 = []
+verify-kyber1024 = ["pqc_kyber/kyber1024"]
