@@ -24,6 +24,18 @@ static inline void pqc_memcpy(uint8_t *dst, const uint8_t *src, size_t n) {
   }
 }
 
+static inline void pqc_memmove(uint8_t *dst, const uint8_t *src, size_t n) {
+  if (dst < src) {
+    for (size_t i = 0; i < n; i++) {
+      dst[i] = src[i];
+    }
+  } else if (dst > src) {
+    for (size_t i = n; i > 0; i--) {
+      dst[i - 1] = src[i - 1];
+    }
+  }
+}
+
 static inline void pqc_memset(uint8_t *dst, int val, size_t n) {
   for (size_t i = 0; i < n; i++) {
     dst[i] = (uint8_t)val;
@@ -40,6 +52,7 @@ static inline int pqc_memcmp(const uint8_t *a, const uint8_t *b, size_t n) {
 }
 
 #define memcpy(dst, src, n) pqc_memcpy((uint8_t *)(dst), (const uint8_t *)(src), (n))
+#define memmove(dst, src, n) pqc_memmove((uint8_t *)(dst), (const uint8_t *)(src), (n))
 #define memset(dst, val, n) pqc_memset((uint8_t *)(dst), (val), (n))
 #define memcmp(a, b, n) pqc_memcmp((const uint8_t *)(a), (const uint8_t *)(b), (n))
 #else

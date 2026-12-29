@@ -1,6 +1,7 @@
 mod aigis_enc;
 mod aigis_sig;
 mod bench;
+mod falcon;
 mod kyber;
 mod ml_dsa;
 mod opencl;
@@ -9,6 +10,7 @@ mod slh_dsa;
 use aigis_enc::AigisEncVariant;
 use aigis_sig::AigisSigVariant;
 use bench::BenchConfig;
+use falcon::FalconVariant;
 use kyber::KyberVariant;
 use ml_dsa::MlDsaVariant;
 use slh_dsa::SlhDsaVariant;
@@ -35,6 +37,10 @@ fn print_usage(prog: &str) {
     );
     println!(
         "  {} slh-dsa <128f> <keygen|sign|verify|all> [--batch N] [--warmup N] [--iters N] [--wg N]",
+        prog
+    );
+    println!(
+        "  {} falcon <512> <keygen|sign|verify|all> [--batch N] [--warmup N] [--iters N] [--wg N]",
         prog
     );
     println!("\nDefaults: --batch 8192 --warmup 1 --iters 5 (sweeps wg 32/64/128/256 unless --wg is set)");
@@ -268,6 +274,38 @@ fn main() {
                     slh_dsa::bench_keygen(variant, cfg);
                     slh_dsa::bench_sign(variant, cfg);
                     slh_dsa::bench_verify(variant, cfg);
+                }
+                _ => {
+                    eprintln!("Error: Unknown operation '{}'. Expected keygen|sign|verify|all.", op);
+                    std::process::exit(1);
+                }
+            }
+        }
+        "falcon" => {
+            if args.len() < 4 {
+                print_usage(&args[0]);
+                std::process::exit(1);
+            }
+            let variant = match args[2].as_str() {
+                "512" => FalconVariant::Falcon512,
+                other => {
+                    eprintln!("Error: Unknown Falcon variant '{}'. Expected 512.", other);
+                    std::process::exit(1);
+                }
+            };
+            let op = args[3].as_str();
+            let cfg = parse_bench_config(&args[4..]).unwrap_or_else(|e| {
+                eprintln!("Error: {}", e);
+                std::process::exit(1);
+            });
+            match op {
+                "keygen" => falcon::bench_keygen(variant, cfg),
+                "sign" => falcon::bench_sign(variant, cfg),
+                "verify" => falcon::bench_verify(variant, cfg),
+                "all" => {
+                    falcon::bench_keygen(variant, cfg);
+                    falcon::bench_sign(variant, cfg);
+                    falcon::bench_verify(variant, cfg);
                 }
                 _ => {
                     eprintln!("Error: Unknown operation '{}'. Expected keygen|sign|verify|all.", op);

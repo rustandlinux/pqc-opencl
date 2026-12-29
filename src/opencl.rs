@@ -27,6 +27,24 @@ pub struct OpenCLWrapper {
     max_work_group_size: usize,
 }
 
+pub fn device_supports_cl20(platform_index: usize, device_index: usize) -> bool {
+    let Ok(platforms) = opencl3::platform::get_platforms() else {
+        return false;
+    };
+    let Some(platform) = platforms.get(platform_index) else {
+        return false;
+    };
+    let Ok(devices) = platform.get_devices(opencl3::device::CL_DEVICE_TYPE_ALL) else {
+        return false;
+    };
+    let Some(&dev_id) = devices.get(device_index) else {
+        return false;
+    };
+    let dev = Device::new(dev_id);
+    let c_ver = dev.opencl_c_version().unwrap_or_default();
+    c_ver.contains("OpenCL C 2.") || c_ver.contains("OpenCL C 3.")
+}
+
 pub fn print_platform_info() -> Result<(), String> {
     let platforms = opencl3::platform::get_platforms().map_err(|e| format!("get_platforms: {e}"))?;
     for (pi, platform) in platforms.iter().enumerate() {
@@ -55,6 +73,19 @@ pub fn print_platform_info() -> Result<(), String> {
     Ok(())
 }
 
+fn fnv1a64(parts: &[&[u8]]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for part in parts {
+        for &b in *part {
+            h ^= b as u64;
+            h = h.wrapping_mul(0x0100_0000_01b3);
+        }
+        h ^= 0xff;
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    h
+}
+
 impl OpenCLWrapper {
     pub fn new(
         platform_index: usize,
@@ -77,32 +108,75 @@ impl OpenCLWrapper {
             .ok_or("Invalid OpenCL device index.")?;
         let device = Device::new(device_id);
 
+        let dev_name = device.name().unwrap_or_default();
+        let dev_ver = device.version().unwrap_or_default();
+        let dev_c_ver = device.opencl_c_version().unwrap_or_default();
         println!(
             "OpenCL Device: {} ({} | {})",
-            device.name().unwrap_or_default().trim(),
-            device.version().unwrap_or_default().trim(),
-            device.opencl_c_version().unwrap_or_default().trim()
+            dev_name.trim(),
+            dev_ver.trim(),
+            dev_c_ver.trim()
         );
 
         let context = Context::from_device(&device).map_err(|_| "Failed to create context.")?;
-        let mut program = Program::create_from_source(&context, kernel_source)
-            .map_err(|_| "Failed to create program.")?;
+        let cache_key = fnv1a64(&[
+            dev_name.trim().as_bytes(),
+            dev_ver.trim().as_bytes(),
+            build_options.as_bytes(),
+            kernel_source.as_bytes(),
+        ]);
+        let cache_dir = std::path::Path::new("./.cl_cache");
+        let cache_path = cache_dir.join(format!("{:016x}.bin", cache_key));
 
         let build_start = std::time::Instant::now();
-        if program.build(&[device_id], build_options).is_err() {
-            let log = program
-                .get_build_log(device.id())
-                .unwrap_or_else(|_| "Failed to retrieve build log.".to_string());
-            return Err(format!(
-                "Failed to build OpenCL program (options='{}'):\n{}",
-                build_options, log
-            ));
+        let mut cached_program: Option<Program> = None;
+        if let Ok(bin) = std::fs::read(&cache_path) {
+            if !bin.is_empty() {
+                if let Ok(mut p) =
+                    unsafe { Program::create_from_binary(&context, &[device_id], &[bin.as_slice()]) }
+                {
+                    if p.build(&[device_id], build_options).is_ok() {
+                        println!(
+                            "Program loaded from binary cache (options='{}') in {:?}",
+                            build_options,
+                            build_start.elapsed()
+                        );
+                        cached_program = Some(p);
+                    }
+                }
+            }
         }
-        println!(
-            "Program built (options='{}') in {:?}",
-            build_options,
-            build_start.elapsed()
-        );
+
+        let program = match cached_program {
+            Some(p) => p,
+            None => {
+                let mut p = Program::create_from_source(&context, kernel_source)
+                    .map_err(|_| "Failed to create program.")?;
+                if p.build(&[device_id], build_options).is_err() {
+                    let log = p
+                        .get_build_log(device.id())
+                        .unwrap_or_else(|_| "Failed to retrieve build log.".to_string());
+                    return Err(format!(
+                        "Failed to build OpenCL program (options='{}'):\n{}",
+                        build_options, log
+                    ));
+                }
+                println!(
+                    "Program built (options='{}') in {:?}",
+                    build_options,
+                    build_start.elapsed()
+                );
+                if let Ok(bins) = p.get_binaries() {
+                    if let Some(bin) = bins.first() {
+                        if !bin.is_empty() {
+                            let _ = std::fs::create_dir_all(cache_dir);
+                            let _ = std::fs::write(&cache_path, bin);
+                        }
+                    }
+                }
+                p
+            }
+        };
 
         let kernel = Kernel::create(&program, kernel_name)
             .map_err(|_| format!("Failed to create kernel '{}'.", kernel_name))?;

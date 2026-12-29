@@ -4,10 +4,10 @@
 
 ### 核心亮点
 
-- **覆盖 7 套主流后量子算法**（标准 SHAKE / SHA-3 模式）：
+- **覆盖 8 套主流后量子算法**（标准 SHAKE / SHA-3 模式）：
   - **KEM**：`Kyber-512`、`Kyber-768`、`Kyber-1024`（NIST Round 3）、`Aigis-Enc-1`
-  - **数字签名**：`ML-DSA-44`（FIPS 204）、`SLH-DSA-SHAKE-128f`（FIPS 205）、`Aigis-Sig-1`
-- **零外部 C 构建依赖**：克隆仓库后直接 `cargo build --release` 即可编译运行。
+  - **数字签名**：`ML-DSA-44`（FIPS 204）、`SLH-DSA-SHAKE-128f`（FIPS 205）、`Aigis-Sig-1`、`Falcon-512`（NIST Round 3 / FN-DSA）
+- **零外部 C 构建依赖**：克隆仓库后直接 `cargo build --release` 即可编译运行；内置内核编译二进制磁盘缓存（`.cl_cache/`），二次运行毫秒级冷启动。
 - **开箱正确性校验**：内置 GPU 闭环自检（密钥唯一性、加解密/签名验签一致、篡改拒绝），并支持与 `pqc_kyber` / `fips204` / `fips205` 逐字节交叉验证。
 - **精细性能剖析**：基于 OpenCL Event Profiling 自动输出纯 Kernel、H2D、D2H 与端到端（E2E）吞吐。
 
@@ -34,10 +34,12 @@
 | **ML-DSA-44** | SIG | `224,344` | `2,409` | `6,504` | `12,639` | `617` | `7,022` |
 | **Aigis-Sig-1** | SIG | `302,832` | `6,684` | `209,807` | `14,201` | `786` | `7,071` |
 | **SLH-DSA-SHAKE-128f** | SIG | `29,853` | `1,318` | `9,990` | `541` | `7` | `117` |
+| **Falcon-512** | SIG | `43` | `8,453` | `758,078` | `2` | `119` | `85,089` |
 
 > **性能特征说明**
 > - **格签名 `Sign`（ML-DSA-44 / Aigis-Sig-1）低于 `KeyGen`**：算法本身采用 Fiat-Shamir 拒绝采样（期望重试 4~5 轮），在 GPU 16/32 路 SIMT 锁步执行下存在长尾发散（同组内只要 1 条线程重试，整组需陪跑）。
 > - **纯哈希签名 `SLH-DSA-SHAKE-128f` 吞吐低于格密码**：单次签名需执行约 10 万次 64-bit `KeccakF1600`；在 20 SM 的 Tesla P4 上可达 `1,318 ops/s`，而在以 32-bit ALU 为主的移动端 Mali-G610 上受限于 64-bit 位运算模拟开销，吞吐明显受限。
+> - **NTRU 格签名 `Falcon-512` 的 `KeyGen` 不适合 GPU、但 `Verify` 极其适合**：`KeyGen` 核心是高度串行的 512 阶多项式塔式大整数求解（`NTRUSolve`）与高斯采样拒绝重试，单线程局部工作区高达数十 KB 且控制流极度不规则，在 GPU 上会引发严重的寄存器溢出、线程私有栈溢写到主存与 SIMT 锁步发散（工业实践通常将 `KeyGen` 留在 CPU 执行，而将高频验签卸载至 GPU）；相比之下，`Verify` 仅需规整的纯整型 NTT 模乘与轻量 SHAKE256 哈希，在 2016 款 Tesla P4 与 RK3588 Mali-G610 上分别达到 `758,078 ops/s` 与 `85,089 ops/s`。
 
 ---
 
@@ -79,6 +81,11 @@ cargo build --release
 ./target/release/pqc_opencl slh-dsa 128f keygen --batch 4096 --warmup 1 --iters 3 --wg 64
 ./target/release/pqc_opencl slh-dsa 128f sign   --batch 5120 --warmup 1 --iters 2 --wg 64
 ./target/release/pqc_opencl slh-dsa 128f verify --batch 4096 --warmup 1 --iters 3 --wg 64
+
+# Falcon-512
+./target/release/pqc_opencl falcon 512 keygen --batch 1280  --warmup 0 --iters 2 --wg 64
+./target/release/pqc_opencl falcon 512 sign   --batch 5120  --warmup 1 --iters 3 --wg 64
+./target/release/pqc_opencl falcon 512 verify --batch 40960 --warmup 1 --iters 5 --wg 128
 ```
 
 #### 嵌入式 GPU（如 RK3588 Mali-G610）
@@ -101,6 +108,11 @@ cargo build --release
 ./pqc_opencl slh-dsa 128f keygen --batch 1024 --warmup 1 --iters 2 --wg 32
 ./pqc_opencl slh-dsa 128f sign   --batch 128  --warmup 1 --iters 1 --wg 32
 ./pqc_opencl slh-dsa 128f verify --batch 256  --warmup 1 --iters 2 --wg 32
+
+# Falcon-512
+./pqc_opencl falcon 512 keygen --batch 4    --warmup 0 --iters 1 --wg 1
+./pqc_opencl falcon 512 sign   --batch 128  --warmup 1 --iters 2 --wg 16
+./pqc_opencl falcon 512 verify --batch 4096 --warmup 1 --iters 3 --wg 64
 ```
 
 ### 3. 运行独立软件库逐字节交叉验证
@@ -134,7 +146,7 @@ pqc-opencl/
 ├── LICENSE
 ├── README.md
 ├── assets/         # 性能对比图表（SVG）
-├── kernels/        # OpenCL 内核源码（common / kyber / ml_dsa / slh_dsa / aigis_sig / aigis_enc）
+├── kernels/        # OpenCL 内核源码（common / kyber / ml_dsa / slh_dsa / aigis_sig / aigis_enc / falcon）
 └── src/            # Rust OpenCL 宿主调度、CLI 与测试
 ```
 
@@ -142,5 +154,5 @@ pqc-opencl/
 
 ## 致谢与许可证
 
-- 本项目 OpenCL 内核基于上游开源参考实现最小化移植：`pq-crystals/kyber`（Round 3）与 `pqcrypto-cn/PQMagic`。
+- 本项目 OpenCL 内核基于上游开源参考实现最小化移植：`pq-crystals/kyber`（Round 3）、`pqcrypto-cn/PQMagic` 与 `PQClean/PQClean`（`falcon-512/clean`）。
 - 本项目宿主代码遵循 [Apache-2.0](./LICENSE) 许可证；`kernels/` 中各算法参考实现保留原上游许可证声明。

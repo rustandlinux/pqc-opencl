@@ -364,7 +364,7 @@ static CL_NOINLINE void KeccakF1600_StatePermute(uint64_t * state)
 *
 * Arguments:   - uint64_t *s: pointer to Keccak state
 **************************************************/
-static void keccak_init(uint64_t s[25])
+static void keccak_init(uint64_t *s)
 {
   unsigned int i;
   for(i=0;i<25;i++)
@@ -384,7 +384,7 @@ static void keccak_init(uint64_t s[25])
 *
 * Returns new position pos in current block
 **************************************************/
-static unsigned int keccak_absorb(uint64_t s[25],
+static unsigned int keccak_absorb(uint64_t *s,
                                   unsigned int pos,
                                   unsigned int r,
                                   const uint8_t *in,
@@ -416,7 +416,7 @@ static unsigned int keccak_absorb(uint64_t s[25],
 *              - unsigned int r: rate in bytes (e.g., 168 for SHAKE128)
 *              - uint8_t p: domain separation byte
 **************************************************/
-static void keccak_finalize(uint64_t s[25], unsigned int pos, unsigned int r, uint8_t p)
+static void keccak_finalize(uint64_t *s, unsigned int pos, unsigned int r, uint8_t p)
 {
   s[pos/8] ^= (uint64_t)p << 8*(pos%8);
   s[r/8-1] ^= 1ULL << 63;
@@ -439,7 +439,7 @@ static void keccak_finalize(uint64_t s[25], unsigned int pos, unsigned int r, ui
 **************************************************/
 static unsigned int keccak_squeeze(uint8_t *out,
                                    size_t outlen,
-                                   uint64_t s[25],
+                                   uint64_t *s,
                                    unsigned int pos,
                                    unsigned int r)
 {
@@ -471,7 +471,7 @@ static unsigned int keccak_squeeze(uint8_t *out,
 *              - size_t inlen: length of input in bytes
 *              - uint8_t p:         domain-separation byte for different Keccak-derived functions
 **************************************************/
-static void keccak_absorb_once(uint64_t s[25],
+static void keccak_absorb_once(uint64_t *s,
                           unsigned int r,
                           const uint8_t *in, size_t inlen,
                           uint8_t p)
@@ -517,7 +517,7 @@ static void keccak_absorb_once(uint64_t s[25],
 *              - unsigned int r:             rate in bytes (e.g., 168 for SHAKE128)
 **************************************************/
 static void keccak_squeezeblocks(uint8_t *out, size_t nblocks,
-                                 uint64_t s[25], 
+                                 uint64_t *s, 
                                  unsigned int r)
 {
   unsigned int i;
@@ -767,7 +767,7 @@ CL_NOINLINE void shake256(uint8_t *out, size_t outlen, const uint8_t *in, size_t
 **************************************************/
 void sha3_128(uint8_t *output, const uint8_t *input,  size_t inlen)
 {
-  uint64_t s[25];
+  uint64_t *s;
   uint8_t t[SHA3_128_RATE];
   size_t i;
 
@@ -792,7 +792,7 @@ void sha3_128(uint8_t *output, const uint8_t *input,  size_t inlen)
 **************************************************/
 void sha3_256(uint8_t *output, const uint8_t *input,  size_t inlen)
 {
-  uint64_t s[25];
+  uint64_t *s;
   uint8_t t[SHA3_256_RATE];
   size_t i;
 
@@ -817,7 +817,7 @@ void sha3_256(uint8_t *output, const uint8_t *input,  size_t inlen)
 **************************************************/
 void sha3_384(uint8_t *output, const uint8_t *input, size_t inlen)
 {
-	uint64_t s[25];
+	uint64_t *s;
 	uint8_t t[SHA3_384_RATE];
 	size_t i;
 
@@ -842,7 +842,7 @@ void sha3_384(uint8_t *output, const uint8_t *input, size_t inlen)
 **************************************************/
 void sha3_512(uint8_t *output, const uint8_t *input,  size_t inlen)
 {
-  uint64_t s[25];
+  uint64_t *s;
   uint8_t t[SHA3_512_RATE];
   size_t i;
 
@@ -858,7 +858,7 @@ void sha3_512(uint8_t *output, const uint8_t *input,  size_t inlen)
 
 void sha3_1024(uint8_t *output, const uint8_t *input, size_t inlen)
 {
-	uint64_t s[25];
+	uint64_t *s;
 	uint8_t t[2*SHA3_512_RATE];
 	size_t i;
 
