@@ -2,6 +2,7 @@ mod aigis_enc;
 mod aigis_sig;
 mod bench;
 mod falcon;
+mod hqc;
 mod kyber;
 mod ml_dsa;
 mod opencl;
@@ -11,6 +12,7 @@ use aigis_enc::AigisEncVariant;
 use aigis_sig::AigisSigVariant;
 use bench::BenchConfig;
 use falcon::FalconVariant;
+use hqc::HqcVariant;
 use kyber::KyberVariant;
 use ml_dsa::MlDsaVariant;
 use slh_dsa::SlhDsaVariant;
@@ -41,6 +43,10 @@ fn print_usage(prog: &str) {
     );
     println!(
         "  {} falcon <512> <keygen|sign|verify|all> [--batch N] [--warmup N] [--iters N] [--wg N]",
+        prog
+    );
+    println!(
+        "  {} hqc <128> <keygen|enc|dec|all> [--batch N] [--warmup N] [--iters N] [--wg N]",
         prog
     );
     println!("\nDefaults: --batch 8192 --warmup 1 --iters 5 (sweeps wg 32/64/128/256 unless --wg is set)");
@@ -309,6 +315,38 @@ fn main() {
                 }
                 _ => {
                     eprintln!("Error: Unknown operation '{}'. Expected keygen|sign|verify|all.", op);
+                    std::process::exit(1);
+                }
+            }
+        }
+        "hqc" => {
+            if args.len() < 4 {
+                print_usage(&args[0]);
+                std::process::exit(1);
+            }
+            let variant = match args[2].as_str() {
+                "128" => HqcVariant::Hqc128,
+                other => {
+                    eprintln!("Error: Unknown HQC variant '{}'. Expected 128.", other);
+                    std::process::exit(1);
+                }
+            };
+            let op = args[3].as_str();
+            let cfg = parse_bench_config(&args[4..]).unwrap_or_else(|e| {
+                eprintln!("Error: {}", e);
+                std::process::exit(1);
+            });
+            match op {
+                "keygen" => hqc::bench_keygen(variant, cfg),
+                "enc" => hqc::bench_encaps(variant, cfg),
+                "dec" => hqc::bench_decaps(variant, cfg),
+                "all" => {
+                    hqc::bench_keygen(variant, cfg);
+                    hqc::bench_encaps(variant, cfg);
+                    hqc::bench_decaps(variant, cfg);
+                }
+                _ => {
+                    eprintln!("Error: Unknown operation '{}'. Expected keygen|enc|dec|all.", op);
                     std::process::exit(1);
                 }
             }
